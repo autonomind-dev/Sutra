@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
 data/NSE.json.gz
+data/cache/
 journal/
+reports/*_trades.json

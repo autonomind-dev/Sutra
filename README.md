@@ -16,15 +16,27 @@ Code decides when and how much to trade; the news judge only says whether a stoc
 | `sutra/paper.py` | Paper broker: fills, +1R breakeven, stop, target, 15:08 square-off, charges |
 | `sutra/journal.py` | `journal/signals.csv` (every signal, taken or skipped, with reasons) and `journal/trades.csv` |
 | `sutra/run.py` | The daily loop |
+| `sutra/strategies.py` | 12 Playbook intraday strategies as code (5 news-only ones listed as not backtestable) |
+| `sutra/backtest.py` | Backtester: R-multiples, charges, gap slippage, breakeven, square-off |
+| `sutra/history.py` | Cached downloads: 10+ years daily, 5-minute back to 2022 |
+| `sutra/longterm.py` | 10-year stock stats; buy-and-hold, SIP, 200-day trend, 52-week-high momentum |
+| `sutra/report.py` | Self-contained HTML report (`reports/index.html`) |
+| `sutra/cli.py` | The `sutra` terminal command |
 
-## Run
+## Install and run (free, Python 3.10+, no other packages)
 
 ```bash
-python3 -m unittest discover -s tests          # offline tests
-python3 -m sutra.run BEL NYKAA --replay 10:15  # one check on today's data up to 10:15
-python3 -m sutra.run BEL NYKAA GRASIM          # paper-trade today, 09:30–15:08
-python3 -m sutra.journal                       # results so far
+pip install -e .                    # gives you the `sutra` command
+python3 -m unittest discover -s tests
+sutra longterm                      # 10-year analysis of 30 large stocks + Nifty
+sutra backtest                      # 12 intraday strategies, 20 stocks, 24 months
+sutra report                        # builds reports/index.html
+sutra run BEL NYKAA --replay 10:15  # one paper check on today's data up to 10:15
+sutra run BEL NYKAA GRASIM          # paper-trade today, 09:30–15:08
+sutra journal                       # paper results so far
 ```
+
+Latest results: see [FINDINGS.md](FINDINGS.md).
 
 Before 09:30, put each watchlist stock's last-24-hour headlines in `data/headlines.json`:
 

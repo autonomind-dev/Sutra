@@ -1,0 +1,14 @@
+"""Default stock lists. Liquid NSE F&O large caps, priced to suit small accounts where possible."""
+
+LONG_TERM = [
+    "RELIANCE", "HDFCBANK", "ICICIBANK", "INFY", "TCS", "ITC", "SBIN", "BHARTIARTL", "LT", "AXISBANK",
+    "KOTAKBANK", "HINDUNILVR", "BAJFINANCE", "MARUTI", "SUNPHARMA", "TITAN", "ASIANPAINT", "NTPC",
+    "POWERGRID", "ONGC", "COALINDIA", "TATASTEEL", "JSWSTEEL", "HINDALCO", "WIPRO", "BEL", "BPCL",
+    "IOC", "VEDL", "NIFTYBEES",
+]
+
+INTRADAY = [
+    "ICICIBANK", "SBIN", "ITC", "BHARTIARTL", "AXISBANK", "NTPC", "POWERGRID", "ONGC", "COALINDIA",
+    "TATASTEEL", "JSWSTEEL", "HINDALCO", "WIPRO", "BEL", "BPCL", "IOC", "VEDL", "INFY", "RELIANCE",
+    "HDFCBANK",
+]
