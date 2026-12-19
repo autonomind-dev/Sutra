@@ -27,14 +27,21 @@ def _cls(v):
     return "g" if isinstance(v, (int, float)) and v > 0 else "b" if isinstance(v, (int, float)) and v < 0 else ""
 
 
+SIGNED = ("Avg R", "Net ₹", "Max drawdown ₹", "CAGR %", "Max drawdown %", "Best year %", "Worst year %",
+          "From 52-week high %", "Hold CAGR", "Hold DD", "SIP XIRR", "200-day CAGR", "200-day DD",
+          "Momentum CAGR", "Momentum DD", "Sharpe")
+
+
 def _table(headers, rows):
+    """Only profit/return columns get green/red; counts and percentages of trades stay neutral."""
+    signed = {k for k, x in enumerate(headers) if x in SIGNED}
     h = "".join(f"<th>{html.escape(x)}</th>" for x in headers)
     body = []
     for r in rows:
         cells = []
         for k, v in enumerate(r):
             txt = "–" if v is None else (f"{v:,.2f}" if isinstance(v, float) else str(v))
-            cells.append(f"<td class='{_cls(v) if k else ''}'>{html.escape(txt)}</td>")
+            cells.append(f"<td class='{_cls(v) if k in signed else ''}'>{html.escape(txt)}</td>")
         body.append("<tr>" + "".join(cells) + "</tr>")
     return f"<div class='wrap'><table><thead><tr>{h}</tr></thead><tbody>{''.join(body)}</tbody></table></div>"
 
