@@ -38,6 +38,13 @@ sutra journal                       # paper results so far
 
 Latest results: see [FINDINGS.md](FINDINGS.md).
 
+## Free report website
+
+`.github/workflows/report-site.yml` rebuilds the report every weekday at 17:15 IST and publishes it with
+GitHub Pages: tests, 10-year analysis, intraday backtest, then `sutra report --out site/index.html`.
+Market data is cached between runs. To switch it on: repository **Settings → Pages → Source: GitHub
+Actions** (GitHub Pages is free on public repositories), then **Actions → Report website → Run workflow**.
+
 Before 09:30, put each watchlist stock's last-24-hour headlines in `data/headlines.json`:
 
 ```json

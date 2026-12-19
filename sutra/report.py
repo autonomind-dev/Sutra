@@ -39,7 +39,7 @@ def _table(headers, rows):
     return f"<div class='wrap'><table><thead><tr>{h}</tr></thead><tbody>{''.join(body)}</tbody></table></div>"
 
 
-def build(reports_dir=None):
+def build(reports_dir=None, out=None):
     reports_dir = reports_dir or os.path.join(config.HERE, "reports")
     parts = ["<h1>Sutra research report</h1>",
              "<p class='note'>Paper research only. Past results do not predict future returns. "
@@ -99,17 +99,28 @@ def build(reports_dir=None):
             parts.append("<h2>Data notes</h2>")
             parts.append(_table(["Stock", "Note"], notes))
 
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+    parts.insert(1, f"<p class='note'>Updated {stamp:%d %b %Y, %H:%M} IST · "
+                    "<a href='https://github.com/autonomind-dev/Sutra'>source and method</a></p>")
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'><title>Sutra report</title>"
-            f"<style>{CSS}</style></head><body><main>{''.join(parts)}</main></body></html>")
-    out = os.path.join(reports_dir, "index.html")
+            "<meta name='description' content='Free research on NSE stocks: 10-year performance and "
+            "intraday strategy backtests, with charges.'>"
+            f"<style>{CSS}a{{color:inherit}}</style></head><body><main>{''.join(parts)}</main></body></html>")
+    out = out or os.path.join(reports_dir, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
     return out
 
 
 def main(argv=None):
-    print(build())
+    import argparse
+    ap = argparse.ArgumentParser(description="Build the HTML report")
+    ap.add_argument("--out", help="where to write the page (default reports/index.html)")
+    a = ap.parse_args(argv)
+    print(build(out=a.out))
     return 0
 
 

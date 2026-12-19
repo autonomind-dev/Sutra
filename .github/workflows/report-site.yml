@@ -1,0 +1,60 @@
+# Rebuilds the free report website every weekday after market close and publishes it with GitHub Pages.
+# Needs: Settings -> Pages -> Source: "GitHub Actions" (Pages is free on public repositories).
+name: Report website
+
+on:
+  schedule:
+    - cron: "45 11 * * 1-5"      # 17:15 IST, Monday–Friday
+  workflow_dispatch: {}          # "Run workflow" button for a manual rebuild
+  push:
+    branches: [main]
+    paths: ["sutra/**", ".github/workflows/report-site.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore cached market data
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-${{ github.run_id }}
+          restore-keys: market-data-
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Ten-year analysis
+        run: python -m sutra.cli longterm
+      - name: Intraday backtest
+        run: python -m sutra.cli backtest
+      - name: Build page
+        run: |
+          mkdir -p site
+          python -m sutra.cli report --out site/index.html
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
